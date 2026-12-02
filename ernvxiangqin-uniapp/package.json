@@ -1,0 +1,11 @@
+{
+    "id": "li-switch",
+    "name": "switch开关，支持参数改变开关大小、字体大小、选中颜色、按钮内部文字",
+    "version": "1.0.1",
+    "description": "业务需要写了个switch开关，除了nvue应该都支持，大家可以自己尝试",
+    "keywords": [
+        "vue",
+        "h5",
+        "app"
+    ]
+}

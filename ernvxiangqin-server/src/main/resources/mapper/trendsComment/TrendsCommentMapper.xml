@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.trendsComment.dao.TrendsCommentDao">
+
+    <select id="getTrendsCommentList" resultType="com.sqx.modules.trendsComment.entity.TrendsComment">
+        SELECT t.*,
+               u.user_name,
+               u.avatar
+        FROM `trends_comment` t,
+             tb_user u
+        WHERE t.user_id = u.user_id
+          and t.trends_id = #{trendsId}
+        order by create_time desc
+    </select>
+    <select id="getCommentList" resultType="com.sqx.modules.trendsComment.entity.TrendsComment">
+        SELECT t.*,
+        u.user_name,
+        u.avatar
+        FROM `trends_comment` t,
+        tb_user u
+        WHERE t.user_id = u.user_id
+        <if test="trendsComment.trendsId!=null">
+            and t.trends_id = #{trendsComment.trendsId}
+        </if>
+        <if test="trendsComment.userId!=null">
+            and t.user_id = #{trendsComment.userId}
+        </if>
+        order by create_time desc
+    </select>
+</mapper>

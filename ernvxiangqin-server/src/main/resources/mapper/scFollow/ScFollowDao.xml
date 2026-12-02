@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.scFollow.dao.ScFollowDao">
+
+
+    <select id="getDayFollowCount" resultType="java.lang.Integer">
+        select count(0)
+        from sc_follow s
+        where s.user_id = #{userId}
+          and s.type = #{type}
+          and date_format(create_time, '%Y-%m-%d') = date_format(now(), '%Y-%m-%d')
+    </select>
+    <select id="getScFollowList" resultType="com.sqx.modules.scFollow.entity.ScFollow">
+        SELECT
+        sc.*,
+        u.user_name,
+        u.sex,
+        u.avatar,
+        bu.user_name AS by_user_name,
+        bu.sex AS by_sex,
+        bu.avatar AS by_avatar
+        FROM
+        sc_follow sc,
+        tb_user u,
+        tb_user bu
+        WHERE sc.user_id = u.user_id
+        AND sc.`by_user_id` = bu.`user_id`
+        <if test="scFollow.type!=null">
+            and sc.type = #{scFollow.type}
+        </if>
+        <if test="scFollow.userId!=null">
+            and sc.user_id = #{scFollow.userId}
+        </if>
+        <if test="scFollow.byUserId!=null">
+            and sc.by_user_id = #{scFollow.byUserId}
+        </if>
+        order by create_time desc
+    </select>
+    <select id="getScFollowMyList" resultType="com.sqx.modules.scFollow.entity.ScFollow">
+        SELECT
+        sc.*,
+        u.user_name,
+        u.sex,
+        u.avatar,
+        bu.user_name AS by_user_name,
+        bu.sex AS by_sex,
+        bu.avatar AS by_avatar
+        FROM
+        sc_follow sc,
+        tb_user u,
+        tb_user bu
+        WHERE sc.user_id = u.user_id
+        AND sc.`by_user_id` = bu.`user_id`
+        <if test="scFollow.type!=null">
+            and sc.type = #{scFollow.type}
+        </if>
+        <if test="scFollow.byUserId!=null">
+            and sc.by_user_id = #{scFollow.byUserId}
+        </if>
+        order by create_time desc
+    </select>
+    <select id="getMyScFollowList" resultType="com.sqx.modules.scFollow.entity.ScFollow">
+        SELECT
+        sc.*,
+        u.user_name,
+        u.sex,
+        u.avatar,
+        bu.user_name AS by_user_name,
+        bu.sex AS by_sex,
+        bu.avatar AS by_avatar
+        FROM
+        sc_follow sc,
+        tb_user u,
+        tb_user bu
+        WHERE sc.user_id = u.user_id
+        AND sc.`by_user_id` = bu.`user_id`
+        <if test="scFollow.type!=null">
+            and sc.type = #{scFollow.type}
+        </if>
+        <if test="scFollow.userId!=null">
+            and sc.user_id = #{scFollow.userId}
+        </if>
+        order by create_time desc
+    </select>
+    <select id="myFollowCount" resultType="java.lang.Integer">
+        select count(*)
+        from sc_follow sc,
+        tb_user u,
+        tb_user bu
+        WHERE sc.user_id = u.user_id
+        AND sc.`by_user_id` = bu.`user_id`
+        <if test="likeType==1">
+            <if test="userId!=null">
+                and sc.user_id = #{userId}
+            </if>
+        </if>
+        <if test="likeType==2">
+            <if test="userId!=null">
+                and sc.by_user_id = #{userId}
+            </if>
+        </if>
+        <if test="type!=null">
+            and sc.type = #{type}
+        </if>
+    </select>
+</mapper>

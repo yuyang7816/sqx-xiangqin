@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.matchActivity.dao.MatchActivityDao">
+
+    <select id="getMatchActivityList" resultType="com.sqx.modules.matchActivity.vo.MatchActivityVo">
+        select m.*,
+        u.real_name,
+        u.phone,
+        u.avatar,
+        (select count(*) from sign_match_activity sm where sm.activity_id = m.activity_id and sm.status=1) as signCount
+        from match_activity m
+        left join tb_user u on m.match_user_id = u.user_id
+        <where>
+            <if test="matchActivity.title!=null and matchActivity.title!=''">
+                and m.title like concat("%",#{matchActivity.title},"%")
+            </if>
+            <if test="matchActivity.regionsProvince!=null and matchActivity.regionsProvince!=''">
+                and m.regions_province like concat("%",#{matchActivity.regionsProvince},"%")
+            </if>
+            <if test="matchActivity.matchUserId!=null">
+                and m.match_user_id = #{matchActivity.matchUserId}
+            </if>
+            <if test="matchActivity.status!=null">
+                and m.status = #{matchActivity.status}
+            </if>
+            <if test="matchActivity.phone!=null">
+                and u.phone like concat("%",#{matchActivity.phone},"%")
+            </if>
+            <if test="matchActivity.realName!=null">
+                and u.real_name like concat("%",#{matchActivity.realName},"%")
+            </if>
+            <if test="matchActivity.isFree!=null">
+                and m.is_free = #{matchActivity.isFree}
+            </if>
+        </where>
+        order by m.create_time desc
+    </select>
+    <select id="getMatchActivityInfo" resultType="com.sqx.modules.matchActivity.vo.MatchActivityVo">
+        select m.*,u.phone,
+        (select count(*) from sign_match_activity sm where sm.activity_id = m.activity_id and sm.status=1) as signCount
+        <if test="userId!=null">
+            ,(select if(count(*)>0,2,1) from sign_match_activity sma where sma.activity_id = m.activity_id and
+            sma.user_id = #{userId} and sma.status = 1) as isSign
+        </if>
+        from match_activity m
+        left join tb_user u on m.match_user_id = u.user_id
+        where m.activity_id = #{activityId}
+    </select>
+    <select id="getSignUserAvatar" resultType="java.util.HashMap">
+        SELECT tu.`avatar`,
+               tu.user_id    as userId,
+               tu.user_name  as userName,
+               tu.phone,
+               m.create_time as createTime
+        FROM tb_user tu,
+             `sign_match_activity` m
+        WHERE tu.user_id = m.user_id
+          and m.status = 1
+          and m.activity_id = #{activityId}
+        ORDER BY m.create_time DESC
+
+
+    </select>
+    <select id="getMySignActivityList" resultType="com.sqx.modules.matchActivity.vo.MatchActivityVo">
+        select m.*,u.real_name,
+        u.phone,
+        u.avatar,
+        (select count(*) from sign_match_activity sm where sm.activity_id = m.activity_id and sm.status=1) as signCount
+
+        from
+        match_activity m
+        left join
+        sign_match_activity sm
+        on m.activity_id = sm.activity_id
+        left join
+        tb_user u
+        on m.match_user_id = u.user_id
+        where sm.user_id = #{userId} and sm.status=1 and sm.sign_id is not null
+        <if test="matchActivity.status!=null">
+            and m.status = #{matchActivity.status}
+        </if>
+        order by sm.create_time desc
+    </select>
+    <select id="getAdminMatchActivityList" resultType="com.sqx.modules.matchActivity.vo.MatchActivityVo">
+        select m.*,
+        u.real_name,
+        u.phone,
+        u.avatar,
+        (select sum(pay_money) from sign_match_activity sm where sm.activity_id = m.activity_id and sm.status=1) as
+        payMoney,
+        (select count(*) from sign_match_activity sm where sm.activity_id = m.activity_id and sm.status=1) as signCount
+        from match_activity m
+        left join tb_user u on m.match_user_id = u.user_id
+        <where>
+            <if test="matchActivity.title!=null and matchActivity.title!=''">
+                and m.title like concat("%",#{matchActivity.title},"%")
+            </if>
+            <if test="matchActivity.regionsProvince!=null and matchActivity.regionsProvince!=''">
+                and m.regions_province like concat("%",#{matchActivity.regionsProvince},"%")
+            </if>
+            <if test="matchActivity.activityCity!=null and matchActivity.activityCity!=''">
+                and m.activity_city like concat("%",#{matchActivity.activityCity},"%")
+            </if>
+            <if test="matchActivity.matchUserId!=null">
+                and m.match_user_id = #{matchActivity.matchUserId}
+            </if>
+            <if test="matchActivity.status!=null">
+                and m.status = #{matchActivity.status}
+            </if>
+            <if test="matchActivity.phone!=null">
+                and u.phone like concat("%",#{matchActivity.phone},"%")
+            </if>
+            <if test="matchActivity.realName!=null">
+                and u.real_name like concat("%",#{matchActivity.realName},"%")
+            </if>
+            <if test="matchActivity.isFree!=null">
+                and m.is_free = #{matchActivity.isFree}
+            </if>
+        </where>
+        order by m.create_time desc
+
+    </select>
+</mapper>

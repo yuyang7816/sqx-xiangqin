@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.userCertification.dao.UserCertificationDao">
+
+    <select id="getUserCertificationList" resultType="com.sqx.modules.userCertification.entity.UserCertification">
+        SELECT uc.*,
+        IFNULL(u.user_name, "用户不存在") AS userName,
+        u.phone
+        FROM user_certification uc
+        LEFT JOIN tb_user u
+        ON uc.user_id = u.user_id
+        <where>
+            <if test="userCertification.phone!=null and userCertification.phone!=''">
+                and u.phone like concat("%",#{userCertification.phone},"%")
+            </if>
+            <if test="userCertification.userName!=null and userCertification.userName!=''">
+                and u.user_name like concat("%",#{userCertification.userName},"%")
+            </if>
+            <if test="userCertification.status!=null">
+                and uc.status = #{userCertification.status}
+            </if>
+            <if test="userCertification.authType!=null">
+                and uc.auth_type = #{userCertification.authType}
+            </if>
+        </where>
+        order by uc.create_time desc
+    </select>
+    <select id="getCertificationCount" resultType="java.lang.Integer">
+        select count(*) from tb_user u
+        <where>
+            and u.user_id in (select user_id from user_certification c where c.status =1
+            <if test="type==1">
+                and date_format(c.create_time,'%Y-%m-%d')=date_format(#{date},'%Y-%m-%d')
+            </if>
+            <if test="type==2">
+                and date_format(c.create_time,'%Y-%m')=date_format(#{date},'%Y-%m')
+            </if>
+            <if test="type==3">
+                and date_format(c.create_time,'%Y')=date_format(#{date},'%Y')
+            </if>)
+
+        </where>
+    </select>
+
+</mapper>

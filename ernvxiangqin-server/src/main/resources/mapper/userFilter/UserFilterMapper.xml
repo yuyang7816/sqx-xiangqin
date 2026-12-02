@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.userFilter.dao.UserFilterDao">
+
+    <select id="getUserFilterList" resultType="com.sqx.modules.userFilter.entity.UserFilter">
+        select uf.*,u.user_name as filterName,u.phone as filterPhone from user_filter uf ,tb_user u  where uf.filter_user_id = u.user_id
+        <if test="userFilter.userId!=null">
+            and uf.user_id = #{userFilter.userId}
+        </if>
+        order by uf.create_time desc
+    </select>
+</mapper>

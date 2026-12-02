@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.userData.dao.UserDataDao">
+
+
+    <select id="getAppUserDataList" resultType="com.sqx.modules.userData.entity.UserData">
+        select ud.*, u.avatar as avatar
+        from user_data ud,tb_user u where ud.user_id = u.user_id and ud.data_status = 1 and u.user_type =1
+        <if test="userDataVo.excludeUserId!=null">
+            and ud.user_id !=#{userDataVo.excludeUserId}
+        </if>
+        <if test="userDataVo.locationProvince!=null and userDataVo.locationProvince!=''">
+            and ud.location_province like concat("%",#{userDataVo.locationProvince},"%")
+        </if>
+        <if test="userDataVo.locationCity!=null and userDataVo.locationCity!=''">
+            and (ud.location_city like concat("%",#{userDataVo.locationCity},"%") or location_province like
+            concat("%",#{userDataVo.locationCity},"%"))
+        </if>
+        <if test="userDataVo.locationCounty!=null and userDataVo.locationCounty!=''">
+            and ud.location_county like concat("%",#{userDataVo.locationCounty},"%")
+        </if>
+        <if test="userDataVo.education!=null and userDataVo.education!=''">
+            and ud.education like concat("%",#{userDataVo.education},"%")
+        </if>
+        <if test="userDataVo.excludeUserId!=null and userDataVo.isFilter !=null and userDataVo.isFilter == 1">
+            and ud.user_id not in (select uf.filter_user_id from user_filter uf where uf.user_id = #{userDataVo.excludeUserId})
+        </if>
+        <if test="userDataVo.isShow!=null">
+            and ud.is_show = #{userDataVo.isShow}
+        </if>
+        <if test="userDataVo.minAge!=null">
+            and ud.age &gt;= #{userDataVo.minAge}
+        </if>
+        <if test="userDataVo.maxAge!=null">
+            and ud.age &lt;= #{userDataVo.maxAge}
+        </if>
+        <if test="userDataVo.sex!=null">
+            and ud.sex = #{userDataVo.sex}
+        </if>
+
+        <if test="userDataVo.minUserHeight!=null">
+            and ud.user_height &lt;= #{userDataVo.minUserHeight}
+        </if>
+        <if test="userDataVo.minUserHeight!=null">
+            and ud.user_height &gt;= #{userDataVo.maxUserHeight}
+        </if>
+        order by
+        ud.fraction desc,ud.create_time desc
+
+    </select>
+
+    <!-- 首页今日优质推荐：按推荐分优先，同日内随机打散 -->
+    <select id="getRandomUserDataList" resultType="com.sqx.modules.userData.entity.UserData">
+        select ud.*, u.avatar as avatar
+        from user_data ud
+        inner join tb_user u on ud.user_id = u.user_id
+        where ud.data_status = 1
+          and u.user_type = 1
+        <if test="excludeUserId != null">
+            and ud.user_id != #{excludeUserId}
+        </if>
+        <if test="sex != null">
+            and ud.sex = #{sex}
+        </if>
+        order by ud.fraction desc, rand()
+        limit #{limit}
+    </select>
+    <select id="getUserDataInfo" resultType="com.sqx.modules.userData.entity.UserData">
+        select
+        u.*,
+        (select tu.avatar from tb_user tu where tu.user_id = u.user_id limit 1) as avatar,
+        (select count(0) from sc_follow sc where sc.by_user_id = u.user_id and sc.type = 2) as followNum,
+        ifnull(u.fraction, 0) as popNum
+        <if test="byUserId!=null">
+            , (select if(count(0)>0,1,0) from sc_follow sc where sc.user_id = #{byUserId} and sc.by_user_id = u.user_id
+            and sc.type=2)
+            as isLike
+            , (select if(count(0)>0,1,0) from user_get_phone_record r where r.user_id = #{byUserId} and r.buy_user_id = u.user_id)
+            as isGetPhone
+            , (select if(count(0)>0,1,0) from chat_conversation c where (c.user_id = #{byUserId} and c.focused_user_id = u.user_id)
+            or (c.user_id = u.user_id and c.focused_user_id = #{byUserId}))
+            as isGreeted
+        </if>
+        from user_data u where u.user_id = #{userId}
+    </select>
+    <select id="getUserDataList" resultType="com.sqx.modules.userData.entity.UserData">
+        SELECT
+        u.*,
+        IF(tu.`user_id` IS NULL,0,1) AS isLogout,
+        tu.user_name AS userName,
+        uc.real_name as matcherName
+        FROM
+        user_data u
+        LEFT JOIN tb_user tu
+        ON u.user_id = tu.user_id
+            left join user_role_matchmaker um on u.user_id = um.user_id
+        LEFT JOIN user_certification uc
+        on um.match_user_id = uc.user_id AND uc.auth_type = 2
+
+
+        <where>
+            <if test="userData.dataStatus!=null">
+                and u.data_status = #{userData.dataStatus}
+            </if>
+            <if test="userData.marriageStatus!=null">
+                and u.marriage_status = #{userData.marriageStatus}
+            </if>
+            <if test="userData.minAge!=null">
+                and u.age &gt;= #{userData.minAge}
+            </if>
+            <if test="userData.maxAge!=null">
+                and u.age &lt;= #{userData.maxAge}
+            </if>
+            <if test="userData.vehicle!=null">
+                and u.vehicle = #{userData.vehicle}
+            </if>
+            <if test="userData.hasHouse!=null">
+                and u.has_house = #{userData.hasHouse}
+            </if>
+            <if test="userData.isShow!=null">
+                and u.is_show = #{userData.isShow}
+            </if>
+            <if test="userData.releaseType!=null">
+                and u.release_type = #{userData.releaseType}
+            </if>
+            <if test="userData.education!=null and userData.education!=''">
+                and u.education = #{userData.education}
+            </if>
+
+
+            <if test="userData.matcherName!=null and userData.matcherName!=''">
+                and uc.real_name like concat("%",#{userData.matcherName},"%")
+            </if>
+
+
+            <if test="userData.starSign!=null and userData.starSign!=''">
+                and u.star_sign = #{userData.starSign}
+            </if>
+            <if test="userData.sex!=null">
+                and u.sex = #{userData.sex}
+            </if>
+            <if test="userData.matcherUserId!=null">
+                and u.matcher_user_id = #{userData.matcherUserId}
+            </if>
+            <if test="userData.income!=null and userData.income!=''">
+                and u.income = #{userData.income}
+            </if>
+            <if test="userData.career!=null and userData.career!=''">
+                and u.career like concat("%",#{userData.career},"%")
+            </if>
+            <if test="userData.realName!=null and userData.realName!=''">
+                and u.real_name like concat("%",#{userData.realName},"%")
+            </if>
+            <if test="userData.corporateName!=null and userData.corporateName!=''">
+                and u.corporate_name like concat("%",#{userData.corporateName},"%")
+            </if>
+
+            <if test="userData.locationCity!=null and userData.locationCity!=''">
+                and (u.location_city like concat("%",#{userData.locationCity},"%") or u.location_province like
+                concat("%",#{userData.locationCity},"%"))
+            </if>
+            <if test="startTime!=null and startTime!='' and endTime!=null and endTime!=''">
+                and (date_format(u.create_time,'%Y-%m-%d') &gt;= #{startTime}
+                and date_format(u.create_time,'%Y-%m-%d') &lt;= #{endTime})
+
+            </if>
+            <if test="startTime!=null and startTime!='' and  (endTime==null or endTime=='')">
+                and date_format(u.create_time,'%Y-%m-%d') &gt;= #{startTime}
+            </if>
+            <if test="endTime!=null and endTime!='' and  (startTime==null or startTime=='')">
+                and date_format(u.create_time,'%Y-%m-%d') &lt;= #{endTime}
+            </if>
+
+        </where>
+        order by u.create_time desc
+    </select>
+    <select id="getMatherDataList" resultType="com.sqx.modules.userData.entity.UserData">
+        SELECT ud.*
+        FROM user_data ud,
+        tb_user u
+        LEFT JOIN `user_role_matchmaker` um
+        ON u.user_id = um.`user_id`
+        WHERE u.user_id = ud.user_id and u.user_type = 1
+          and u.status =1
+        AND ud.location_province = #{takeProvince}
+        and ud.data_status = 1
+        <if test="userDataVo.sex!=null">
+            and ud.sex = #{userDataVo.sex}
+        </if>
+
+        AND um.`role_id` IS NULL
+        order by ud.create_time desc
+    </select>
+
+</mapper>

@@ -1,0 +1,9 @@
+package com.sqx.modules.apply.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.sqx.modules.apply.entity.Apply;
+import org.apache.ibatis.annotations.Mapper;
+
+@Mapper
+public interface ApplyMapper extends BaseMapper<Apply> {
+}

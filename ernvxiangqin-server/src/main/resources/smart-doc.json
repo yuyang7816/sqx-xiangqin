@@ -1,0 +1,7 @@
+{
+  "outPath": "D://md2",
+  "packageFilters": "com.sqx.modules.matchActivity.*",
+  "requestExample": "false",
+  "responseExample": "false"
+
+}

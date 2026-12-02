@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.userRoleMatchmaker.dao.UserRoleMatchmakerDao">
+
+    <select id="getUserRoleMatchmakerList"
+            resultType="com.sqx.modules.userRoleMatchmaker.vo.UserRoleMatchmakerVo">
+        select m.*,
+        u.real_name,
+        u.age,
+        u.sex,
+        u.location_province,
+        u.location_city,
+        u.location_county,
+        tu.phone as userPhone,
+        u.user_img,
+        u.data_status,
+        u.feeling_angle,
+        u.data_id
+        from user_role_matchmaker m,
+        user_data u,
+        tb_user tu
+        where m.user_id = u.user_id
+        and u.user_id = tu.user_id
+        and m.match_user_id = #{userRoleMatchmakerVo.matchUserId}
+        <if test="userRoleMatchmakerVo.status!=null">
+            and m.status = #{userRoleMatchmakerVo.status}
+        </if>
+        <if test="userRoleMatchmakerVo.sex!=null">
+            and u.sex = #{userRoleMatchmakerVo.sex}
+        </if>
+        <if test="userRoleMatchmakerVo.searchKey!=null and userRoleMatchmakerVo.searchKey!=''">
+            and (u.real_name like concat("%",#{userRoleMatchmakerVo.searchKey},"%") or tu.phone like
+            concat("%",#{userRoleMatchmakerVo.searchKey},"%"))
+        </if>
+        order by m.create_time desc
+    </select>
+
+    <select id="getAllUserDataList" resultType="com.sqx.modules.userRoleMatchmaker.vo.UserRoleMatchmakerVo">
+        SELECT u.user_id,
+               d.user_img,
+               d.real_name,
+               d.data_id,
+               d.age,
+               d.sex,
+               t.user_type,
+               d.location_province,
+               d.location_city,
+               d.location_county,
+               d.feeling_angle
+        FROM user_data d,
+             user_role_matchmaker u,
+             tb_user t
+        WHERE d.user_id = u.user_id
+          AND d.user_id = t.user_id
+          AND d.data_status = 1
+        <if test="loginUserId!=null">
+            and d.user_id not in (select uf.filter_user_id from user_filter uf where uf.user_id = #{loginUserId})
+        </if>
+        <if test="city!=null and city!=''">
+            and (d.location_city like concat("%",#{city},"%") or d.location_province like concat("%",#{city},"%"))
+        </if>
+        ORDER BY d.create_time DESC
+
+    </select>
+    <select id="getAdminUserRoleMatchmakerList" resultType="com.sqx.modules.userData.vo.MatcherDataVo">
+        select d.*,
+               m.role_id
+        from user_data d,
+             user_role_matchmaker m
+        where d.user_id = m.user_id
+          and m.match_user_id = #{matcherDataVo.matcherUserId}
+        <if test="matcherDataVo.sex!=null">
+            and d.sex = #{matcherDataVo.sex}
+        </if>
+       <if test="matcherDataVo.dataStatus!=null">
+            and d.data_status = #{matcherDataVo.dataStatus}
+        </if>
+        <if test="matcherDataVo.marriageStatus!=null">
+            and d.marriage_status = #{matcherDataVo.marriageStatus}
+        </if>
+        <if test="matcherDataVo.realName!=null and matcherDataVo.realName!=''">
+            and d.real_name like  concat("%",#{matcherDataVo.realName},"%")
+        </if>
+        <if test="matcherDataVo.minAge!=null">
+            and d.age &gt;= #{matcherDataVo.minAge}
+        </if>
+        <if test="matcherDataVo.maxAge!=null">
+            and d.age &lt;= #{matcherDataVo.maxAge}
+        </if>
+        order by m.create_time desc
+    </select>
+</mapper>

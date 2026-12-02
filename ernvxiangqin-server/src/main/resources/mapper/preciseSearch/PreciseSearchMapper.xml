@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.preciseSearch.dao.PreciseSearchDao">
+
+    <select id="search" resultType="com.sqx.modules.userData.entity.UserData">
+        select ud.*, u.avatar as avatar
+        from user_data ud
+        inner join tb_user u on ud.user_id = u.user_id
+        where ud.data_status = 1
+          and u.user_type = 1
+          and (ud.is_show is null or ud.is_show = 1)
+        <if test="q.excludeUserId != null">
+            and ud.user_id != #{q.excludeUserId}
+        </if>
+        <if test="q.ageMin != null">
+            and ud.age &gt;= #{q.ageMin}
+        </if>
+        <if test="q.ageMax != null">
+            and ud.age &lt;= #{q.ageMax}
+        </if>
+        <if test="q.heightMin != null">
+            and ud.user_height &gt;= #{q.heightMin}
+        </if>
+        <if test="q.heightMax != null">
+            and ud.user_height &lt;= #{q.heightMax}
+        </if>
+        <if test="q.incomes != null and q.incomes.size() &gt; 0">
+            and (
+            <foreach collection="q.incomes" item="item" separator=" or ">
+                ud.income like concat('%', #{item}, '%')
+            </foreach>
+            )
+        </if>
+        <if test="q.educations != null and q.educations.size() &gt; 0">
+            and (
+            <foreach collection="q.educations" item="item" separator=" or ">
+                ud.education like concat('%', #{item}, '%')
+            </foreach>
+            )
+        </if>
+        <if test="q.locationProvince != null and q.locationProvince != ''">
+            and ud.location_province like concat('%', #{q.locationProvince}, '%')
+        </if>
+        <if test="q.locationCity != null and q.locationCity != ''">
+            and ud.location_city like concat('%', #{q.locationCity}, '%')
+        </if>
+        <if test="q.careers != null and q.careers.size() &gt; 0">
+            and (
+            <foreach collection="q.careers" item="item" separator=" or ">
+                ud.career like concat('%', #{item}, '%')
+            </foreach>
+            )
+        </if>
+        <if test="q.hukous != null and q.hukous.size() &gt; 0">
+            and (
+            <foreach collection="q.hukous" item="item" separator=" or ">
+                (ud.home_province like concat('%', #{item}, '%') or ud.home_city like concat('%', #{item}, '%'))
+            </foreach>
+            )
+        </if>
+        <if test="q.houses != null and q.houses.size() &gt; 0">
+            and ud.has_house in
+            <foreach collection="q.houses" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="q.cars != null and q.cars.size() &gt; 0">
+            and ud.vehicle in
+            <foreach collection="q.cars" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="q.marriages != null and q.marriages.size() &gt; 0">
+            and ud.marriage_status in
+            <foreach collection="q.marriages" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        order by
+        <if test="q.photoFirst != null and q.photoFirst == 1">
+            case when ud.user_img is null or ud.user_img = '' then 1 else 0 end asc,
+        </if>
+        <if test="q.newestFirst != null and q.newestFirst == 1">
+            ud.create_time desc,
+        </if>
+        ud.fraction desc, ud.create_time desc
+    </select>
+</mapper>

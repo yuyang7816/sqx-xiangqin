@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.signMatchActivity.dao.SignMatchActivityDao">
+
+    <select id="getActivityList" resultType="java.util.HashMap">
+        SELECT tu.`avatar`,
+               tu.user_id as userId,
+               tu.user_name as userName,
+               tu.phone,
+               m.create_time as createTime
+        FROM tb_user tu,
+             `sign_match_activity` m
+        WHERE tu.user_id = m.user_id
+
+          and m.activity_id = #{activityId}
+        ORDER BY m.create_time DESC
+
+    </select>
+</mapper>

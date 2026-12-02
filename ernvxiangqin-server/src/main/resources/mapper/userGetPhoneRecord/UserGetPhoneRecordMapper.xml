@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.userGetPhoneRecord.mapper.UserGetPhoneRecordMapper">
+
+    <select id="getByPhoneList" resultType="com.sqx.modules.userGetPhoneRecord.entity.UserGetPhoneRecord">
+        SELECT
+            r.record_id,
+            r.user_id,
+            r.type,
+            r.buy_user_id AS buyUserId,
+            r.money,
+            r.create_time,
+            bu.phone AS userPhone,
+            bu.user_name AS userName,
+            bu.avatar AS avatar
+        FROM user_get_phone_record r
+        LEFT JOIN tb_user bu ON r.buy_user_id = bu.user_id
+        WHERE 1 = 1
+        <if test="userId != null">
+            AND r.user_id = #{userId}
+        </if>
+        <if test="type != null">
+            AND r.type = #{type}
+        </if>
+        ORDER BY r.create_time DESC
+    </select>
+</mapper>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sqx.modules.trends.dao.TrendsDao">
+
+    <select id="getTrendsList" resultType="com.sqx.modules.trends.vo.TrendsVo">
+        SELECT
+        t.*,
+        u.user_name,
+        u.avatar,
+        u.sex,
+        u.age,
+        (select count(0) from trends_like l where t.trends_id = l.trends_id) as likeCount,
+        (select count(0) from trends_comment c where c.trends_id = t.trends_id) as commentsCount
+        <if test="byUserId!=null">
+            ,(select IF(count(0)>0,1,0) from sc_follow sc where sc.user_id = #{byUserId} and sc.by_user_id =
+            t.user_id and sc.type = 1) as isCare,
+            (select IF(count(0)>0,1,0) from trends_like tl where tl.user_id = #{byUserId} and tl.trends_id =
+            t.trends_id) as isLike
+        </if>
+        FROM
+        trends t,
+        tb_user u
+        WHERE t.user_id = u.user_id
+        <if test="trendsVo.releaseType!=null">
+            and t.release_type = #{trendsVo.releaseType}
+        </if>
+        <if test="trendsVo.status!=null">
+            and t.status = #{trendsVo.status}
+        </if>
+        <if test="trendsVo.userId!=null">
+            and t.user_id = #{trendsVo.userId}
+        </if>
+        <if test="trendsVo.fastFeed!=null and trendsVo.fastFeed==1">
+            and (t.release_type = 3
+            <if test="trendsVo.officialUserId!=null">
+                or t.user_id = #{trendsVo.officialUserId}
+            </if>
+            )
+        </if>
+        order by t.create_time desc
+    </select>
+    <select id="getTrendsInfo" resultType="com.sqx.modules.trends.vo.TrendsVo">
+        SELECT t.*,
+        u.user_name,
+        u.avatar,
+        u.sex,
+        (select count(0) from trends_like l where t.trends_id = l.trends_id) as likeCount,
+        (select count(0) from trends_comment c where c.trends_id = t.trends_id) as commentsCount
+        <if test="byUserId!=null">
+            ,(select IF(count(0)>0,1,0) from sc_follow sc where sc.user_id = #{byUserId} and sc.by_user_id =
+            t.user_id and sc.type = 1) as isCare,
+            (select IF(count(0)>0,1,0) from trends_like tl where tl.user_id = #{byUserId} and tl.trends_id =
+            t.trends_id) as isLike
+        </if>
+        FROM trends t,
+        tb_user u
+        WHERE t.user_id = u.user_id
+        and t.trends_id = #{trendsId}
+    </select>
+    <select id="getDayTrendsCount" resultType="java.lang.Integer">
+        select count(0)
+        from trends s
+        where s.user_id = #{userId}
+          and status = 1
+          and date_format(create_time, '%Y-%m-%d') = date_format(now(), '%Y-%m-%d')
+    </select>
+    <select id="getCareTrendsList" resultType="com.sqx.modules.trends.vo.TrendsVo">
+        SELECT
+        t.*,
+        u.user_name,
+        u.avatar,
+        u.sex,
+        u.age,
+        (select count(0) from trends_like l where t.trends_id = l.trends_id) as likeCount,
+        (select count(0) from trends_comment c where c.trends_id = t.trends_id) as commentsCount
+        <if test="userId!=null">
+            ,(select IF(count(0)>0,1,0) from sc_follow sc where sc.user_id = #{userId} and sc.by_user_id =
+            t.user_id and sc.type = 1) as isCare,
+            (select IF(count(0)>0,1,0) from trends_like tl where tl.user_id = #{userId} and tl.trends_id =
+            t.trends_id) as isLike
+        </if>
+        FROM
+        trends t,
+        tb_user u
+        WHERE t.user_id = u.user_id
+        and t.status = 1
+        <if test="userId!=null">
+            and t.user_id IN (SELECT by_user_id FROM sc_follow sc WHERE sc.user_id=#{userId} and sc.type=1 )
+        </if>
+        order by t.create_time desc
+
+    </select>
+</mapper>
